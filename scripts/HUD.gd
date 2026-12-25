@@ -54,7 +54,8 @@ func _ready() -> void:
 	_world_env = get_node_or_null(world_environment_path) as WorldEnvironment
 	_sun = get_node_or_null(sun_light_path) as DirectionalLight3D
 
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	if not OS.has_feature("web"):
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	_apply_fsr2(true, 0.82)
 
 	_build_ui()
@@ -100,7 +101,7 @@ func _apply_fsr2(enable: bool, scale_val: float) -> void:
 	var vp := get_viewport()
 	if vp == null:
 		return
-	if enable and scale_val < 0.99:
+	if enable and scale_val < 0.99 and not OS.has_feature("web"):
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
 		vp.scaling_3d_scale = clampf(scale_val, 0.5, 1.0)
 		vp.msaa_3d = Viewport.MSAA_DISABLED
@@ -513,9 +514,10 @@ func _build_ui() -> void:
 	vsync_cb.text = "VSync (ограничить 60 FPS)"
 	vsync_cb.button_pressed = false
 	vsync_cb.toggled.connect(func(on: bool):
-		DisplayServer.window_set_vsync_mode(
-			DisplayServer.VSYNC_ENABLED if on else DisplayServer.VSYNC_DISABLED
-		)
+		if not OS.has_feature("web"):
+			DisplayServer.window_set_vsync_mode(
+				DisplayServer.VSYNC_ENABLED if on else DisplayServer.VSYNC_DISABLED
+			)
 	)
 
 	var props_cb := CheckBox.new()

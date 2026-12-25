@@ -78,6 +78,8 @@ func find_ground_y(x: float, z: float, fallback_y: float = 55.0) -> float:
 	return fallback_y
 
 func load_scene_mode(mode: String) -> void:
+	if mode == "hero" and not ResourceLoader.exists(HERO_SCENE_PATH):
+		mode = "full"
 	if current_instance != null:
 		current_instance.queue_free()
 		current_instance = null
@@ -122,7 +124,7 @@ func load_scene_mode(mode: String) -> void:
 
 	_batch_props_to_multimesh(prop_candidates)
 
-	if mode == "full":
+	if mode == "full" and not OS.has_feature("web"):
 		_build_building_occluders()
 
 	set_prop_distance_scale(_prop_dist_scale)
