@@ -1,0 +1,102 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/WorldManager.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/TimeOfDayManager.gd" id="2_time"]
+[ext_resource type="Script" path="res://scripts/WeatherManager.gd" id="3_weather"]
+[ext_resource type="Script" path="res://scripts/CameraController.gd" id="4_cam"]
+[ext_resource type="Script" path="res://scripts/HUD.gd" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/PlayerController.gd" id="6_player"]
+[ext_resource type="Script" path="res://scripts/CarManager.gd" id="7_cars"]
+[ext_resource type="Script" path="res://scripts/MobileControls.gd" id="8_mobile"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
+sky_top_color = Color(0.18, 0.44, 0.82, 1)
+sky_horizon_color = Color(0.66, 0.8, 0.94, 1)
+ground_bottom_color = Color(0.12, 0.16, 0.12, 1)
+ground_horizon_color = Color(0.48, 0.58, 0.68, 1)
+sun_angle_max = 28.0
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("ProceduralSkyMaterial_1")
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 3
+ambient_light_color = Color(0.66, 0.8, 0.94, 1)
+ambient_light_energy = 0.72
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.42
+glow_bloom = 0.16
+fog_enabled = true
+fog_light_color = Color(0.66, 0.8, 0.94, 1)
+fog_density = 0.00028
+fog_aerial_perspective = 0.65
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.642788, 0.766044, 0, -0.766044, 0.642788, 0, 120, 0)
+light_color = Color(1, 0.97, 0.91, 1)
+light_energy = 1.4
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_fade_start = 0.8
+directional_shadow_max_distance = 180.0
+
+[node name="WorldManager" type="Node3D" parent="."]
+script = ExtResource("1_world")
+
+[node name="MobileControls" type="CanvasLayer" parent="."]
+layer = 20
+script = ExtResource("8_mobile")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 340, 60, -395)
+script = ExtResource("6_player")
+world_manager_path = NodePath("../WorldManager")
+car_manager_path = NodePath("../CarManager")
+mobile_controls_path = NodePath("../MobileControls")
+
+[node name="CarManager" type="Node3D" parent="."]
+script = ExtResource("7_cars")
+world_manager_path = NodePath("../WorldManager")
+player_path = NodePath("../Player")
+mobile_controls_path = NodePath("../MobileControls")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155, 118, -155)
+current = false
+fov = 68.0
+near = 0.3
+far = 1800.0
+script = ExtResource("4_cam")
+
+[node name="TimeOfDayManager" type="Node" parent="."]
+script = ExtResource("2_time")
+world_environment_path = NodePath("../WorldEnvironment")
+sun_light_path = NodePath("../SunLight")
+world_manager_path = NodePath("../WorldManager")
+
+[node name="WeatherManager" type="Node3D" parent="."]
+script = ExtResource("3_weather")
+time_manager_path = NodePath("../TimeOfDayManager")
+world_manager_path = NodePath("../WorldManager")
+camera_path = NodePath("../Camera3D")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 30
+script = ExtResource("5_hud")
+world_manager_path = NodePath("../WorldManager")
+time_manager_path = NodePath("../TimeOfDayManager")
+weather_manager_path = NodePath("../WeatherManager")
+camera_path = NodePath("../Camera3D")
+player_path = NodePath("../Player")
+car_manager_path = NodePath("../CarManager")
+mobile_controls_path = NodePath("../MobileControls")
+world_environment_path = NodePath("../WorldEnvironment")
+sun_light_path = NodePath("../SunLight")
